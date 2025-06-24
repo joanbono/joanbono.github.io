@@ -36,13 +36,6 @@ Solving everyday's Paraulògic game, killing the fun.
 
 *** 
 
-
-## [Non-aware Proxy apps with WireGuard](PoC/Non-aware_Proxyguard.md)
-
-Testing non-aware proxy apps (Eg: Flutter mobile apps) without painful configurations.
-
-*** 
-
 ## [Non-aware Proxy apps with WireGuard](PoC/Non-aware_Proxyguard.md)
 
 Testing non-aware proxy apps (Eg: Flutter mobile apps) without painful configurations.
