@@ -45,3 +45,5 @@ Testing non-aware proxy apps (Eg: Flutter mobile apps) without painful configura
 ## [AppSync Unified on unsupported devices](PoC/AppSync_unsuported_iOS.md)
 
 iPhone X with the latest iOS version available as of today (16.7.5) is not supported by AppSync Unified. How to fix it.
+
+## [Petanque Match Generator](PoC/cpo.html)
