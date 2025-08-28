@@ -15,102 +15,95 @@
   </style>
 </head>
 <body>
-  <h1>🇦🇩 Club Petanca Ordino - Generador de Partides 🇦🇩</h1>
+<h1>🇦🇩 Club Petanca Ordino - Generador de Partides 🇦🇩</h1>
 
-  <div>
-    <label for="teams">Number of Teams:</label>
-    <input type="number" id="teams" min="2" value="7">
-    
-    <label for="rounds">Rounds:</label>
-    <select id="rounds">
-      <option value="1">1 (Ida)</option>
-      <option value="2">2 (Ida y Vuelta)</option>
-    </select>
+<div>
+  <label for="teams">Number of Teams:</label>
+  <input type="number" id="teams" min="2" value="7">
 
-    <button onclick="generateSchedule()">Generate</button>
-  </div>
+  <label for="rounds">Rounds:</label>
+  <select id="rounds">
+    <option value="1">1 (Ida)</option>
+    <option value="2">2 (Ida y Vuelta)</option>
+  </select>
 
-  <div id="output"></div>
+  <label for="simGames">Simultaneous Games:</label>
+  <input type="number" id="simGames" min="1" value="3">
 
-  <script>
-    function roundRobinSchedule(teams, rounds) {
-      let teamList = Array.from({length: teams}, (_, i) => i + 1);
-      let odd = false;
+  <button onclick="generateSchedule()">Generate</button>
+</div>
 
-      // If odd, add a dummy "Descansa"
-      if (teams % 2 === 1) {
-        teamList.push("Descansa");
-        teams += 1;
-        odd = true;
-      }
+<div id="output"></div>
 
-      let nRounds = teams - 1;
-      let half = teams / 2;
-      let schedule = [];
+<script>
+function roundRobinSchedule(numTeams, rounds) {
+  let teams = Array.from({length: numTeams}, (_, i) => i + 1);
+  let isOdd = numTeams % 2 === 1;
 
-      for (let r = 0; r < nRounds; r++) {
-        let roundMatches = [];
-        for (let i = 0; i < half; i++) {
-          let t1 = teamList[i];
-          let t2 = teamList[teams - 1 - i];
-          if (t1 !== "Descansa" && t2 !== "Descansa") {
-            roundMatches.push(t1 + " vs " + t2);
-          } else if (t1 === "Descansa") {
-            roundMatches.push(t2 + " descansa");
-          } else {
-            roundMatches.push(t1 + " descansa");
-          }
-        }
-        schedule.push(roundMatches);
+  if (isOdd) teams.push("Descansa");
 
-        // Rotate (keep first fixed)
-        teamList = [teamList[0], teamList[teams - 1]].concat(teamList.slice(1, teams - 1));
-      }
+  const totalRounds = teams.length - 1;
+  const half = teams.length / 2;
+  let schedule = [];
 
-      // Double round robin (swap home/away)
-      if (rounds === 2) {
-        let secondLeg = schedule.map(round =>
-          round.map(match => {
-            if (match.includes("vs")) {
-              let [a, , b] = match.split(" ");
-              return b + " vs " + a;
-            } else {
-              return match; // "descansa"
-            }
-          })
-        );
-        schedule = schedule.concat(secondLeg);
-      }
-
-      return { schedule, odd };
+  for (let r = 0; r < totalRounds; r++) {
+    let roundMatches = [];
+    for (let i = 0; i < half; i++) {
+      let t1 = teams[i];
+      let t2 = teams[teams.length - 1 - i];
+      if (t1 === "Descansa") roundMatches.push(`${t2} descansa`);
+      else if (t2 === "Descansa") roundMatches.push(`${t1} descansa`);
+      else roundMatches.push(`${t1} vs ${t2}`);
     }
+    schedule.push(roundMatches);
+    teams = [teams[0], ...teams.slice(-1), ...teams.slice(1, -1)];
+  }
 
-    function generateSchedule() {
-      let teams = parseInt(document.getElementById("teams").value);
-      let rounds = parseInt(document.getElementById("rounds").value);
+  if (rounds === 2) {
+    const secondLeg = schedule.map(round =>
+      round.map(match => match.includes("vs") ? match.split(" vs ").reverse().join(" vs ") : match)
+    );
+    schedule = schedule.concat(secondLeg);
+  }
 
-      let { schedule, odd } = roundRobinSchedule(teams, rounds);
+  return { schedule, isOdd };
+}
 
-      let html = "<table><tr><th>Partida</th><th>Juego 1</th><th>Juego 2</th><th>Juego 3</th>";
-      if (odd) html += "<th>Descansa</th>";
+function generateSchedule() {
+  const numTeams = parseInt(document.getElementById("teams").value);
+  const rounds = parseInt(document.getElementById("rounds").value);
+  const simGames = parseInt(document.getElementById("simGames").value);
+
+  const { schedule, isOdd } = roundRobinSchedule(numTeams, rounds);
+
+  let html = "<table><tr><th>Partida</th>";
+  for (let i = 1; i <= simGames; i++) html += `<th>Joc ${i}</th>`;
+  if (isOdd) html += "<th>Descansa</th>";
+  html += "</tr>";
+
+  let partidaNum = 1;
+
+  schedule.forEach(round => {
+    // Extract "descansa" separately
+    const rest = round.find(m => m.includes("descansa")) || "";
+    const matches = round.filter(m => m.includes("vs"));
+
+    // Split matches into chunks of simGames
+    for (let i = 0; i < matches.length; i += simGames) {
+      const chunk = matches.slice(i, i + simGames);
+      html += `<tr><td>Partida ${partidaNum}</td>`;
+      chunk.forEach(g => html += `<td>${g}</td>`);
+      // Fill empty cells if chunk has fewer than simGames
+      for (let j = chunk.length; j < simGames; j++) html += `<td></td>`;
+      if (isOdd) html += `<td>${rest}</td>`;
       html += "</tr>";
-
-      schedule.forEach((round, i) => {
-        let games = round.filter(m => m.includes("vs"));
-        let rest = round.find(m => m.includes("descansa")) || "";
-        while (games.length < 3) games.push(""); // pad empty
-        html += `<tr>
-          <td>Partida ${i + 1}</td>
-          <td>${games[0]}</td>
-          <td>${games[1]}</td>
-          <td>${games[2]}</td>`;
-        if (odd) html += `<td>${rest}</td>`;
-        html += "</tr>";
-      });
-
-      html += "</table>";
-      document.getElementById("output").innerHTML = html;
+      partidaNum++;
     }
-  </script>
+  });
+
+  html += "</table>";
+  document.getElementById("output").innerHTML = html;
+}
+</script>
 </body>
 </html>
