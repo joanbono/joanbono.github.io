@@ -47,3 +47,5 @@ Testing non-aware proxy apps (Eg: Flutter mobile apps) without painful configura
 iPhone X with the latest iOS version available as of today (16.7.5) is not supported by AppSync Unified. How to fix it.
 
 ## [Petanque Match Generator](PoC/cpo.html)
+
+Petanque [match](PoC/cpo.html) and [results](PoC/resultats.html) generator

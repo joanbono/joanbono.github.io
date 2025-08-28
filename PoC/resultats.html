@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Club Petanca Ordino</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f7f7f7; }
+    h1 { color: #333; }
+    label { margin-right: 10px; }
+    input, select, button { margin: 5px; padding: 5px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; background: #fff; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #eee; }
+    input.score { width: 40px; text-align: center; }
+    .winner { background: #d4edda; }
+    .loser { background: #f8d7da; }
+  </style>
+</head>
+<body>
+<h1>🇦🇩 Club Petanca Ordino - Resultats de Partides 🇦🇩</h1>
+
+<div>
+  <label for="teams">Number of Teams:</label>
+  <input type="number" id="teams" min="2" value="7">
+
+  <label for="rounds">Rounds:</label>
+  <select id="rounds">
+    <option value="1">1 (Ida)</option>
+    <option value="2">2 (Ida y Vuelta)</option>
+  </select>
+
+  <label for="simGames">Simultaneous Games:</label>
+  <input type="number" id="simGames" min="1" value="3">
+
+  <button onclick="generateSchedule()">Generate</button>
+</div>
+
+<div id="output"></div>
+<div id="league"></div>
+
+<script>
+let matchScores = {}; // store scores and team names for each match
+
+function roundRobinSchedule(numTeams, rounds) {
+  let teams = Array.from({length: numTeams}, (_, i) => i + 1);
+  let isOdd = numTeams % 2 === 1;
+
+  if (isOdd) teams.push("Descansa");
+
+  const totalRounds = teams.length - 1;
+  const half = teams.length / 2;
+  let schedule = [];
+
+  for (let r = 0; r < totalRounds; r++) {
+    let roundMatches = [];
+    for (let i = 0; i < half; i++) {
+      let t1 = teams[i];
+      let t2 = teams[teams.length - 1 - i];
+      if (t1 === "Descansa") roundMatches.push(`${t2} descansa`);
+      else if (t2 === "Descansa") roundMatches.push(`${t1} descansa`);
+      else roundMatches.push(`${t1} vs ${t2}`);
+    }
+    schedule.push(roundMatches);
+    teams = [teams[0], ...teams.slice(-1), ...teams.slice(1, -1)];
+  }
+
+  if (rounds === 2) {
+    const secondLeg = schedule.map(round =>
+      round.map(match => match.includes("vs") ? match.split(" vs ").reverse().join(" vs ") : match)
+    );
+    schedule = schedule.concat(secondLeg);
+  }
+
+  return { schedule, isOdd, teams: Array.from({length: numTeams}, (_, i) => i + 1) };
+}
+
+function generateSchedule() {
+  const numTeams = parseInt(document.getElementById("teams").value);
+  const rounds = parseInt(document.getElementById("rounds").value);
+  const simGames = parseInt(document.getElementById("simGames").value);
+
+  const { schedule, isOdd, teams } = roundRobinSchedule(numTeams, rounds);
+  matchScores = {}; // reset scores
+
+  let html = "<table><tr><th>Partida</th>";
+  for (let i = 1; i <= simGames; i++) html += `<th>Joc ${i}</th>`;
+  if (isOdd) html += "<th>Descansa</th>";
+  html += "</tr>";
+
+  let partidaNum = 1;
+
+  schedule.forEach(round => {
+    const rest = round.find(m => m.includes("descansa")) || "";
+    const matches = round.filter(m => m.includes("vs"));
+
+    for (let i = 0; i < matches.length; i += simGames) {
+      const chunk = matches.slice(i, i + simGames);
+      html += `<tr><td>Partida ${partidaNum}</td>`;
+      chunk.forEach(match => {
+        const matchId = `match-${partidaNum}-${chunk.indexOf(match)}`;
+        const [t1, , t2] = match.split(" ");
+        // store team names and initial scores
+        matchScores[matchId] = { t1: t1, t2: t2, score1: 0, score2: 0 };
+        html += `<td id="${matchId}">
+                  <input class="score" type="number" min="0" value="0" onchange="updateScore('${matchId}',1,this.value)"> ${t1}
+                  vs ${t2} <input class="score" type="number" min="0" value="0" onchange="updateScore('${matchId}',2,this.value)"> 
+                 </td>`;
+      });
+      for (let j = chunk.length; j < simGames; j++) html += `<td></td>`;
+      if (isOdd) html += `<td>${rest}</td>`;
+      html += "</tr>";
+      partidaNum++;
+    }
+  });
+
+  html += "</table>";
+  document.getElementById("output").innerHTML = html;
+  updateLeague(teams);
+}
+
+function updateScore(matchId, teamNumber, value) {
+  value = parseInt(value) || 0;
+  if (teamNumber === 1) matchScores[matchId].score1 = value;
+  else matchScores[matchId].score2 = value;
+  updateLeague();
+}
+
+function updateLeague(allTeams = null) {
+  const points = {};
+  if(allTeams) allTeams.forEach(t => points[t] = 0);
+
+  for (const matchId in matchScores) {
+    const match = matchScores[matchId];
+    if (!match) continue;
+    points[match.t1] = (points[match.t1] || 0) + match.score1;
+    points[match.t2] = (points[match.t2] || 0) + match.score2;
+  }
+
+  if(!allTeams) allTeams = Object.keys(points);
+
+  const sortedTeams = Object.entries(points).sort((a,b)=>b[1]-a[1]);
+
+  let html = "<h2>League Table</h2><table><tr><th>Team</th><th>Points</th></tr>";
+  sortedTeams.forEach(([team, pts]) => {
+    html += `<tr><td>${team}</td><td>${pts}</td></tr>`;
+  });
+  html += "</table>";
+  document.getElementById("league").innerHTML = html;
+}
+</script>
+</body>
+</html>
