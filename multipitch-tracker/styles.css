@@ -35,13 +35,13 @@ code{font-size:.95em}
 .project-back a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-size:.9rem;text-decoration:none}
 .project-back a:hover{text-decoration:underline}
 .hero{border-radius:1.25rem 1.25rem 0 0}
-.page-tabs{display:flex;gap:1.75rem;background:#192a41;border-radius:0 0 1.25rem 1.25rem;padding:0 clamp(1.5rem,5vw,3.8rem)}
+.page-tabs{position:sticky;top:0;z-index:2;display:flex;gap:1.75rem;background:#192a41;border-radius:0 0 1.25rem 1.25rem;padding:0 clamp(1.5rem,5vw,3.8rem)}
 .page-tabs a{display:flex;align-items:center;min-height:48px;color:#c5cfda;border-bottom:3px solid transparent;text-decoration:none;font-weight:600}
 .page-tabs a[aria-current]{color:white;border-color:#94e6bb}
 .page-tabs a:hover{color:white}
 .contents{display:flex;align-items:center;padding:.75rem 0;gap:.45rem 1.25rem;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:.9rem}
 .contents a{padding:.45rem 0}
-.guide section{scroll-margin-top:1rem}
+html{scroll-padding-top:3.75rem}
 .guide section>p{max-width:76ch;color:var(--muted)}
 .guide figure{margin:0;min-width:0}
 .guide figure a{display:grid;place-items:center;padding:clamp(.45rem,1.8vw,1.15rem);border:1px solid var(--line);border-radius:.7rem;background:#eaf0ec;cursor:zoom-in}
