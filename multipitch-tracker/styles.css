@@ -30,3 +30,28 @@ form{margin:1rem 0}
 select{font:inherit;background:#fff;color:var(--ink);border:1px solid #869a90;border-radius:.4rem;padding:.65rem;min-width:0;width:min(100%,36rem)}
 code{font-size:.95em}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start}.hero img{width:3.75rem}.controls{flex-direction:column;align-items:stretch}section{margin:1.6rem 0}.watch{margin-bottom:2rem}}
+
+.site-menu,.site-menu div,.contents{display:flex;align-items:center;gap:1rem}
+.site-menu{justify-content:space-between;flex-wrap:wrap}
+.site-menu a{min-height:44px;display:inline-flex;align-items:center}
+.site-menu div a{padding:0 .7rem;border-radius:.45rem;text-decoration:none}
+.site-menu a[aria-current]{background:#e2ebe5;color:#164932;font-weight:650}
+.tour-link{display:inline-block;margin-top:1.2rem;color:#c5f3d9}
+.contents{padding:.75rem 0;gap:.45rem 1.25rem;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.contents a{padding:.45rem 0}
+.guide section{scroll-margin-top:1rem}
+.guide section>p{max-width:76ch;color:var(--muted)}
+.guide figure{margin:0;min-width:0}
+.guide figure a{display:block}
+.guide img:not(.hero img){display:block;width:100%;height:auto;border-radius:.65rem;border:1px solid var(--line)}
+.guide figcaption{font-size:.92rem;color:var(--muted);line-height:1.5;margin-top:.6rem}
+.desk-gallery,.watch-gallery,.phone-gallery{display:grid;align-items:start;gap:1.3rem;margin:1.4rem 0}
+.desk-gallery{grid-template-columns:1.3fr 1fr}
+.desk-gallery h3{margin-top:1.25rem}
+.watch-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phone-gallery{grid-template-columns:repeat(2,minmax(0,1fr));max-width:40rem}
+.guide details{padding:1rem 0;border-bottom:1px solid var(--line)}
+.guide summary{cursor:pointer;font-weight:650;color:var(--green)}
+.guide details p{margin-top:.7rem;max-width:76ch}
+.back-download{margin-top:1.4rem}
+@media(max-width:650px){.site-menu{gap:.15rem;padding-block:.3rem}.site-menu div{gap:0}.desk-gallery,.phone-gallery{grid-template-columns:1fr}.phone-gallery figure{max-width:22rem}.watch-gallery{grid-template-columns:1fr}.watch-gallery figure{display:grid;grid-template-columns:minmax(5rem,38%) 1fr;align-items:center;gap:1rem}.guide .hero img{display:none}}
