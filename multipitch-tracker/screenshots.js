@@ -17,3 +17,18 @@ if (typeof viewer.showModal === 'function') {
         event.clientY < rect.top || event.clientY > rect.bottom) viewer.close();
   });
 }
+
+const featureMenu = document.querySelector('.feature-menu');
+const menuToggle = featureMenu.querySelector('summary');
+
+featureMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && featureMenu.open) {
+    featureMenu.open = false;
+    menuToggle.focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (!featureMenu.contains(event.target) || event.target.closest('.feature-menu a')) {
+    featureMenu.open = false;
+  }
+});
